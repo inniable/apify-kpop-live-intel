@@ -4,10 +4,10 @@ All-in-one, **zero-maintenance English JSON intelligence API** for **K-POP fando
 
 Collects four high-engagement K-POP data feeds in a single lightweight run (~2 seconds, no headless browser overhead, zero API keys required):
 
-1. **Idol Birthdays & Debut Anniversaries (`birthdays`)** — Upcoming K-POP member birthdays & group debut anniversaries (KST) across 20+ flagship 3rd–5th gen groups (BTS, BLACKPINK, TWICE, SEVENTEEN, Stray Kids, TXT, ENHYPEN, aespa, IVE, LE SSERAFIM, NewJeans, NMIXX, ITZY, ATEEZ, RIIZE, ZEROBASEONE, BABYMONSTER, ILLIT, BOYNEXTDOOR, and more) with exact D-Day countdowns, turning ages, **ready-to-use X hashtags (`#Happy___Day`)**, and **English X post drafts**.
-2. **World Tour, Japan Dome & Showcase Signals (`tours`)** — Real-time K-POP concert, Japan Dome (Tokyo Dome, Kyocera Dome), US/Global tour, and showcase announcements with detected venues/cities and direct source links.
+1. **Idol Birthdays & Debut Anniversaries (`birthdays`)** — Combines curated flagship 3rd–5th gen groups **PLUS live Wikidata SPARQL auto-discovery** to cover **hundreds of mid-size agency idols, soloists, and rising rookies** (e.g., Weeekly, Lapillus, tripleS, STAYC, QWER, PLAVE, P1Harmony, SHINee, ZEROBASEONE, and more) with exact KST D-Day countdowns, turning ages, **ready-to-use X hashtags (`#Happy___Day`)**, and **English X post drafts**.
+2. **World Tour, Japan Dome & Rookie Showcase Signals (`tours`)** — Real-time K-POP concert, Japan Dome (Tokyo Dome, Kyocera Dome), US/Global tour, **and mid-size/rookie debut showcase & fan-con announcements** with detected venues/cities and direct source links.
 3. **Global Apple Music Charts (`charts`)** — Official live Apple Music chart rankings across **South Korea (`kr`)**, **Japan (`jp`)**, **US (`us`)**, and **UK (`gb`)** with K-POP relevance tagging.
-4. **Official Label YouTube MV & Teaser Releases (`mv_releases`)** — Real-time video feed from official agency YouTube channels (**HYBE LABELS, JYP Entertainment, SMTOWN, YG ENTERTAINMENT, STARSHIP, KQ ENTERTAINMENT**) with MV/Teaser classification and HD thumbnail URLs.
+4. **Official Label & Mid-Size/Rookie Distributor YouTube MV Releases (`mv_releases`)** — Real-time video feed from **6 major agencies** (HYBE LABELS, JYP, SMTOWN, YG, STARSHIP, KQ) **PLUS 3 top mid-size & rookie distributor channels (`1theK`, `Stone Music Entertainment`, `M2`)** with automatic `isRookieOrDebut` classification and HD thumbnail URLs.
 
 ---
 

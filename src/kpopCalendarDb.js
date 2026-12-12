@@ -24,6 +24,22 @@ export const KPOP_GROUPS = [
     { group: 'BOYNEXTDOOR', agency: 'HYBE / KOZ', debutDate: '2023-05-30', fandom: 'ONEDOOR', tag: 'BOYNEXTDOOR' },
     { group: 'TWS', agency: 'HYBE / PLEDIS', debutDate: '2024-01-22', fandom: '42', tag: 'TWS' },
     { group: 'KISS OF LIFE', agency: 'S2 Entertainment', debutDate: '2023-07-05', fandom: 'KISSY', tag: 'KISSOFLIFE' },
+    { group: 'STAYC', agency: 'High Up Entertainment', debutDate: '2020-11-12', fandom: 'SWITH', tag: 'STAYC' },
+    { group: 'tripleS', agency: 'MODHAUS', debutDate: '2023-02-13', fandom: 'WAV', tag: 'tripleS' },
+    { group: 'QWER', agency: 'Tamago Production', debutDate: '2023-10-18', fandom: 'Bawige', tag: 'QWER' },
+    { group: 'PLAVE', agency: 'VLAST', debutDate: '2023-03-12', fandom: 'PLLI', tag: 'PLAVE' },
+    { group: 'P1Harmony', agency: 'FNC Entertainment', debutDate: '2020-10-28', fandom: 'P1ece', tag: 'P1Harmony' },
+    { group: 'DREAMCATCHER', agency: 'Dreamcatcher Company', debutDate: '2017-01-13', fandom: 'InSomnia', tag: 'Dreamcatcher' },
+    { group: 'FIFTY FIFTY', agency: 'ATTRAKT', debutDate: '2022-11-18', fandom: 'TWENY', tag: 'FIFTYFIFTY' },
+    { group: 'izna', agency: 'WAKEONE', debutDate: '2024-11-25', fandom: 'naya', tag: 'izna' },
+    { group: 'MEOVV', agency: 'THEBLACKLABEL', debutDate: '2024-09-06', fandom: 'PAWMPAWM', tag: 'MEOVV' },
+    { group: 'RESCENE', agency: 'THE MUZE', debutDate: '2024-03-26', fandom: 'REMINE', tag: 'RESCENE' },
+    { group: 'UNIS', agency: 'F&F Entertainment', debutDate: '2024-03-27', fandom: 'EverAfter', tag: 'UNIS' },
+    { group: 'xikers', agency: 'KQ Entertainment', debutDate: '2023-03-30', fandom: 'roadY', tag: 'xikers' },
+    { group: 'YOUNG POSSE', agency: 'DSP Media / BEATS', debutDate: '2023-10-18', fandom: 'TELEPOSSE', tag: 'YOUNGPOSSE' },
+    { group: 'Billlie', agency: 'MYSTIC STORY', debutDate: '2021-11-10', fandom: 'Belllieve', tag: 'Billlie' },
+    { group: 'ONEUS', agency: 'RBW', debutDate: '2019-01-09', fandom: 'TO MOON', tag: 'ONEUS' },
+    { group: 'EVNNE', agency: 'Jellyfish Entertainment', debutDate: '2023-09-19', fandom: 'ENNVE', tag: 'EVNNE' },
 ];
 
 export const KPOP_MEMBERS = [
@@ -174,10 +190,15 @@ export const KPOP_MEMBERS = [
 ];
 
 export const OFFICIAL_LABEL_YOUTUBE_CHANNELS = [
-    { label: 'HYBE LABELS', channelId: 'UC3IZKseVpdzPSBaWxBxundA' },
-    { label: 'JYP Entertainment', channelId: 'UCaO6TYtlC8U5ttz62hTrZgg' },
-    { label: 'SMTOWN', channelId: 'UCEf_Bc-KVd7onSeifS3py9g' },
-    { label: 'YG ENTERTAINMENT', channelId: 'UCQi67q4kGdmnJaRzXhl1uMg' },
-    { label: 'STARSHIP', channelId: 'UCYDmx2Sfpnaxg488yBpZigA' },
-    { label: 'KQ ENTERTAINMENT', channelId: 'UCQdq-lqPEq_yZ_wP_kuVB9Q' },
+    // Major agency channels
+    { label: 'HYBE LABELS', channelId: 'UC3IZKseVpdzPSBaWxBxundA', labelTier: 'MAJOR_LABEL' },
+    { label: 'JYP Entertainment', channelId: 'UCaO6TYtlC8U5ttz62hTrZgg', labelTier: 'MAJOR_LABEL' },
+    { label: 'SMTOWN', channelId: 'UCEf_Bc-KVd7onSeifS3py9g', labelTier: 'MAJOR_LABEL' },
+    { label: 'YG ENTERTAINMENT', channelId: 'UCQi67q4kGdmnJaRzXhl1uMg', labelTier: 'MAJOR_LABEL' },
+    { label: 'STARSHIP', channelId: 'UCYDmx2Sfpnaxg488yBpZigA', labelTier: 'MAJOR_LABEL' },
+    { label: 'KQ ENTERTAINMENT', channelId: 'UCQdq-lqPEq_yZ_wP_kuVB9Q', labelTier: 'MAJOR_LABEL' },
+    // Mid-size, indie & rookie K-POP official distributor / stage channels
+    { label: '1theK (원더케이)', channelId: 'UCweOkPb1wVVH0Q0Tlj4a5Pw', labelTier: 'DISTRIBUTOR_MIDSIZE_ROOKIE' },
+    { label: 'Stone Music Entertainment', channelId: 'UC_pwIXKXNm5KGhdEVzmY60A', labelTier: 'DISTRIBUTOR_MIDSIZE_ROOKIE' },
+    { label: 'M2 (Mnet Digital Studio)', channelId: 'UCTQVIXvcHrR9jYOJ6qaBAow', labelTier: 'DISTRIBUTOR_MIDSIZE_ROOKIE' },
 ];

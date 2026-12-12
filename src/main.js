@@ -127,23 +127,128 @@ function detectVenueOrCity(text) {
 }
 
 // ---------------------------------------------------------------------------
-// MODULE 1: Birthdays & Debut Anniversaries (KST)
+// MODULE 1: Birthdays & Debut Anniversaries (KST) + Live Wikidata Discovery
 // ---------------------------------------------------------------------------
-function runBirthdaysModule(windowDays, artistFilters) {
+async function fetchWikidataKpopBirthdays(kstToday, windowDays, artistFilters) {
+    // Collect unique months spanned by the lookahead window (much faster on Wikidata than per-day OR filters)
+    const todayUtc = Date.UTC(kstToday.year, kstToday.month - 1, kstToday.day);
+    const months = new Set();
+    const scanDays = Math.min(windowDays, 60);
+    for (let offset = 0; offset <= scanDays; offset += 5) {
+        months.add(new Date(todayUtc + offset * 24 * 60 * 60 * 1000).getUTCMonth() + 1);
+    }
+    months.add(new Date(todayUtc + scanDays * 24 * 60 * 60 * 1000).getUTCMonth() + 1);
+    const monthFilter = [...months].map((m) => `MONTH(?dob) = ${m}`).join(' || ');
+
+    const sparql = `
+SELECT ?person ?personLabel ?groupLabel ?dob WHERE {
+  {
+    SELECT DISTINCT ?person ?dob WHERE {
+      ?person wdt:P136 wd:Q213665 ;
+              wdt:P31 wd:Q5 ;
+              wdt:P569 ?dob .
+      FILTER(${monthFilter})
+    } LIMIT 250
+  }
+  OPTIONAL { ?person wdt:P463 ?group . }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}
+`;
+
+    try {
+        const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        const res = await fetch(url, {
+            headers: {
+                'User-Agent': 'KpopLiveIntelActor/1.1 (https://kpoplives.net)',
+                Accept: 'application/sparql-results+json',
+            },
+            signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`Wikidata HTTP ${res.status}`);
+        const data = await res.json();
+        const rows = data?.results?.bindings || [];
+
+        // Collapse multiple group rows per person
+        const byPerson = new Map();
+        for (const r of rows) {
+            const pid = r.person?.value;
+            const nameEn = r.personLabel?.value;
+            const dobRaw = r.dob?.value || '';
+            if (!pid || !nameEn || /^Q\d+$/.test(nameEn) || !/^\d{4}-\d{2}-\d{2}/.test(dobRaw)) continue;
+            const dob = dobRaw.slice(0, 10);
+            const grp = r.groupLabel?.value && !/^Q\d+$/.test(r.groupLabel.value) ? r.groupLabel.value : null;
+
+            if (!byPerson.has(pid)) {
+                byPerson.set(pid, { pid, nameEn, nameKo: null, dob, groups: grp ? [grp] : [] });
+            } else if (grp && !byPerson.get(pid).groups.includes(grp)) {
+                byPerson.get(pid).groups.push(grp);
+            }
+        }
+
+        const discovered = [];
+        for (const p of byPerson.values()) {
+            const groupName = p.groups[0] || 'K-POP Solo / Artist';
+            if (!matchesArtistFilter(`${groupName} ${p.nameEn} ${p.nameKo || ''}`, artistFilters)) continue;
+            const { eventIso, daysUntil, milestoneNumber } = computeNextAnnualOccurrence(p.dob, kstToday);
+            if (daysUntil > windowDays || milestoneNumber < 14 || milestoneNumber > 70) continue;
+
+            const dLabel = daysUntil === 0 ? 'TODAY (D-DAY)' : `D-${daysUntil}`;
+            const bdayTag = `Happy${p.nameEn.replace(/[^A-Za-z0-9]/g, '')}Day`;
+            const hashtags = buildHashtags(bdayTag, groupName !== 'K-POP Solo / Artist' ? groupName : '', 'KPOP');
+
+            discovered.push({
+                recordType: 'birthday',
+                discoveryTier: 'DISCOVERED_WIKIDATA',
+                group: groupName,
+                memberNameEn: p.nameEn,
+                memberNameKo: p.nameKo,
+                title: `${p.nameEn} (${groupName}) — Turning ${milestoneNumber}`,
+                eventDate: eventIso,
+                originalDate: p.dob,
+                daysUntil,
+                dDayLabel: dLabel,
+                milestoneNumber,
+                agency: null,
+                fandom: null,
+                regionOrCountry: 'KST (Global)',
+                xHashtags: hashtags,
+                xPostDraft:
+                    daysUntil === 0
+                        ? `Happy ${milestoneNumber}th Birthday to ${p.nameEn}${groupName !== 'K-POP Solo / Artist' ? ` of ${groupName}` : ''}! ${hashtags}`
+                        : `[${dLabel}] ${p.nameEn}${groupName !== 'K-POP Solo / Artist' ? ` (${groupName})` : ''} turns ${milestoneNumber} on ${eventIso}! ${hashtags}`,
+                sourceUrl: p.pid,
+                fetchedAtUtc: new Date().toISOString(),
+            });
+        }
+        return discovered;
+    } catch (err) {
+        log.warning(`Wikidata K-POP birthday discovery skipped: ${err.message}`);
+        return [];
+    }
+}
+
+async function runBirthdaysModule(windowDays, artistFilters, includeAllKpopWikidata) {
     const kstToday = getKstTodayParts();
     const groupMap = new Map(KPOP_GROUPS.map((g) => [g.group, g]));
     const items = [];
+    const seenKeys = new Set();
 
-    // Member birthdays
+    // 1. Curated flagship member birthdays
     for (const m of KPOP_MEMBERS) {
         if (!matchesArtistFilter(`${m.group} ${m.nameEn} ${m.nameKo}`, artistFilters)) continue;
         const { eventIso, daysUntil, milestoneNumber } = computeNextAnnualOccurrence(m.birthday, kstToday);
         if (daysUntil <= windowDays) {
             const gInfo = groupMap.get(m.group) || {};
             const dLabel = daysUntil === 0 ? 'TODAY (D-DAY)' : `D-${daysUntil}`;
-            const hashtags = `#${m.tag} #${gInfo.tag || m.group.replace(/\s+/g, '')} #KPOP`;
+            const hashtags = buildHashtags(m.tag, gInfo.tag || m.group, 'KPOP');
+            seenKeys.add(`${m.nameEn.toLowerCase()}|${m.birthday.slice(5)}`);
+            if (m.nameKo) seenKeys.add(`${m.nameKo}|${m.birthday.slice(5)}`);
             items.push({
                 recordType: 'birthday',
+                discoveryTier: 'MAJOR_CURATED',
                 group: m.group,
                 memberNameEn: m.nameEn,
                 memberNameKo: m.nameKo,
@@ -167,15 +272,16 @@ function runBirthdaysModule(windowDays, artistFilters) {
         }
     }
 
-    // Group debut anniversaries
+    // 2. Group debut anniversaries (major + rising mid-size)
     for (const g of KPOP_GROUPS) {
         if (!matchesArtistFilter(g.group, artistFilters)) continue;
         const { eventIso, daysUntil, milestoneNumber } = computeNextAnnualOccurrence(g.debutDate, kstToday);
         if (daysUntil <= windowDays) {
             const dLabel = daysUntil === 0 ? 'TODAY (D-DAY)' : `D-${daysUntil}`;
-            const hashtags = `#${g.tag}${milestoneNumber}thAnniversary #${g.tag} #KPOP`;
+            const hashtags = buildHashtags(`${g.tag}${milestoneNumber}thAnniversary`, g.tag, 'KPOP');
             items.push({
                 recordType: 'debut_anniversary',
+                discoveryTier: 'CURATED_GROUP',
                 group: g.group,
                 memberNameEn: null,
                 memberNameKo: null,
@@ -199,19 +305,34 @@ function runBirthdaysModule(windowDays, artistFilters) {
         }
     }
 
+    // 3. Dynamic Wikidata discovery for ALL K-POP artists (mid-size, indie, soloists, rookies)
+    if (includeAllKpopWikidata) {
+        const wikiItems = await fetchWikidataKpopBirthdays(kstToday, windowDays, artistFilters);
+        for (const w of wikiItems) {
+            const md = w.originalDate.slice(5);
+            const kEn = `${w.memberNameEn.toLowerCase()}|${md}`;
+            const kKo = w.memberNameKo ? `${w.memberNameKo}|${md}` : null;
+            if (seenKeys.has(kEn) || (kKo && seenKeys.has(kKo))) continue;
+            seenKeys.add(kEn);
+            if (kKo) seenKeys.add(kKo);
+            items.push(w);
+        }
+    }
+
     items.sort((a, b) => a.daysUntil - b.daysUntil || a.group.localeCompare(b.group));
     return items;
 }
 
 // ---------------------------------------------------------------------------
-// MODULE 2: K-POP Live Tours, Japan Dome & Showcase Signals (RSS Metadata)
+// MODULE 2: K-POP Live Tours, Japan Dome & Rookie Showcase Signals (RSS)
 // ---------------------------------------------------------------------------
-async function runToursModule(tourRegions, artistFilters, maxItems) {
+async function runToursModule(tourRegions, artistFilters, maxItems, includeRookieEvents) {
     const queries = [];
     if (artistFilters.length > 0) {
         for (const artist of artistFilters.slice(0, 5)) {
             queries.push({
                 region: tourRegions.join('/') || 'Global',
+                eventTier: 'ARTIST_TOUR',
                 q: `"${artist}" ("world tour" OR "dome tour" OR "concert" OR "showcase" OR "fanmeeting")`,
             });
         }
@@ -220,33 +341,45 @@ async function runToursModule(tourRegions, artistFilters, maxItems) {
             if (/japan/i.test(region)) {
                 queries.push({
                     region: 'Japan',
+                    eventTier: 'WORLD_OR_DOME_TOUR',
                     q: '"K-pop" ("Japan dome" OR "Tokyo Dome" OR "Kyocera Dome" OR "Japan tour" OR "Japan showcase")',
                 });
             } else if (/us|america/i.test(region)) {
                 queries.push({
                     region: 'US',
+                    eventTier: 'WORLD_OR_DOME_TOUR',
                     q: '"K-pop" ("US tour" OR "North America tour" OR "stadium tour" OR "concert dates")',
                 });
             } else {
                 queries.push({
                     region: region || 'Global',
+                    eventTier: 'WORLD_OR_DOME_TOUR',
                     q: '"K-pop" ("world tour" OR "concert dates" OR "dome tour" OR "arena tour" OR "fan concert")',
                 });
             }
+        }
+        if (includeRookieEvents) {
+            queries.push({
+                region: 'Global (Rookie/Mid-size)',
+                eventTier: 'ROOKIE_SHOWCASE_OR_FANCON',
+                q: '"K-pop" ("debut showcase" OR "rookie" OR "fan-con" OR "fanmeeting" OR "first tour")',
+            });
         }
     }
 
     const seen = new Set();
     const results = [];
+    const perQueryCap = Math.max(4, Math.ceil(maxItems / Math.max(1, queries.length)));
 
-    for (const { region, q } of queries) {
+    for (const { region, eventTier, q } of queries) {
         try {
             const url = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`;
             const xml = await fetchText(url);
             const itemMatches = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+            let added = 0;
 
             for (const match of itemMatches) {
-                if (results.length >= maxItems) break;
+                if (added >= perQueryCap || results.length >= maxItems) break;
                 const block = match[1];
                 const rawTitle = decodeXmlEntities((block.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
                 const link = decodeXmlEntities((block.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '');
@@ -265,10 +398,12 @@ async function runToursModule(tourRegions, artistFilters, maxItems) {
                 const detectedGroup = detectKnownGroup(cleanTitle) || (artistFilters[0] || 'K-POP');
                 const venues = detectVenueOrCity(cleanTitle);
                 const eventDate = pubDateRaw ? new Date(pubDateRaw).toISOString().slice(0, 10) : null;
-                const hashtags = buildHashtags(detectedGroup, 'KPOPLive', 'KPOPTour', 'KPOP');
+                const isRookieSignal = eventTier === 'ROOKIE_SHOWCASE_OR_FANCON' || /rookie|debut|showcase|fan-con|fanmeeting/i.test(cleanTitle);
+                const hashtags = buildHashtags(detectedGroup, isRookieSignal ? 'KPOPRookie' : 'KPOPLive', 'KPOPTour', 'KPOP');
 
                 results.push({
                     recordType: 'tour_signal',
+                    eventTier: isRookieSignal ? 'ROOKIE_SHOWCASE_OR_FANCON' : eventTier,
                     group: detectedGroup,
                     title: cleanTitle,
                     eventDate,
@@ -277,10 +412,11 @@ async function runToursModule(tourRegions, artistFilters, maxItems) {
                     detectedVenuesOrCities: venues,
                     publisher: sourceName || null,
                     xHashtags: hashtags,
-                    xPostDraft: `[LIVE TOUR INTEL] ${cleanTitle} ${hashtags}`,
+                    xPostDraft: `${isRookieSignal ? '[ROOKIE / FAN-CON]' : '[LIVE TOUR INTEL]'} ${cleanTitle} ${hashtags}`,
                     sourceUrl: link,
                     fetchedAtUtc: new Date().toISOString(),
                 });
+                added += 1;
             }
         } catch (err) {
             log.warning(`Tour RSS fetch failed for "${q}": ${err.message}`);
@@ -366,7 +502,7 @@ async function runMvReleasesModule(artistFilters, maxItems) {
                 const published = decodeXmlEntities((b.match(/<published>([\s\S]*?)<\/published>/) || [])[1] || '');
                 const link = videoId ? `https://www.youtube.com/watch?v=${videoId}` : null;
                 const thumb = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
-                return { label: ch.label, title, videoId, published, link, thumb };
+                return { label: ch.label, labelTier: ch.labelTier || 'MAJOR_LABEL', title, videoId, published, link, thumb };
             });
         }),
     );
@@ -378,11 +514,14 @@ async function runMvReleasesModule(artistFilters, maxItems) {
             if (!matchesArtistFilter(`${v.title} ${v.label}`, artistFilters)) continue;
 
             const isMvOrTeaser = /m\/v|official mv|music video|teaser|performance|live clip|stage/i.test(v.title);
+            const isRookieOrDebut = /debut|1st single|1st mini|1st ep|pre-debut|showcase|rookie/i.test(v.title);
             const detectedGroup = detectKnownGroup(v.title) || v.label;
-            const hashtags = buildHashtags(detectedGroup, 'KPOPMV', 'KPOP');
+            const hashtags = buildHashtags(detectedGroup, isRookieOrDebut ? 'KPOPDebut' : 'KPOPMV', 'KPOP');
 
             items.push({
                 recordType: 'official_mv_release',
+                labelTier: v.labelTier,
+                isRookieOrDebut,
                 group: detectedGroup,
                 label: v.label,
                 title: v.title,
@@ -394,7 +533,7 @@ async function runMvReleasesModule(artistFilters, maxItems) {
                 videoId: v.videoId,
                 thumbnailUrl: v.thumb,
                 xHashtags: hashtags,
-                xPostDraft: `[NEW RELEASE] ${v.title} (${v.label}) ${hashtags}`,
+                xPostDraft: `${isRookieOrDebut ? '[ROOKIE DEBUT]' : '[NEW RELEASE]'} ${v.title} (${v.label}) ${hashtags}`,
                 sourceUrl: v.link,
                 fetchedAtUtc: new Date().toISOString(),
             });
@@ -424,24 +563,26 @@ try {
         : ['birthdays', 'tours', 'charts', 'mv_releases'];
     const artists = Array.isArray(input.artists) ? input.artists.filter(Boolean) : [];
     const birthdayWindowDays = Number(input.birthdayWindowDays) || 14;
+    const includeAllKpopWikidata = input.includeAllKpopWikidata !== false;
+    const includeRookieEvents = input.includeRookieEvents !== false;
     const tourRegions = Array.isArray(input.tourRegions) && input.tourRegions.length > 0 ? input.tourRegions : ['Japan', 'Global'];
     const chartCountries = Array.isArray(input.chartCountries) && input.chartCountries.length > 0 ? input.chartCountries : ['kr', 'jp', 'us'];
     const maxItemsPerModule = Number(input.maxItemsPerModule) || 15;
 
-    log.info(`Starting K-POP Live Tour, Birthday & Chart Intel | modes=${modes.join(',')} | window=${birthdayWindowDays}d`);
+    log.info(`Starting K-POP Live Tour, Birthday & Chart Intel v1.1 | modes=${modes.join(',')} | window=${birthdayWindowDays}d | wikidata=${includeAllKpopWikidata} | rookies=${includeRookieEvents}`);
 
     if (modes.includes('birthdays')) {
-        const bdays = runBirthdaysModule(birthdayWindowDays, artists);
+        const bdays = await runBirthdaysModule(birthdayWindowDays, artists, includeAllKpopWikidata);
         if (bdays.length) await Actor.pushData(bdays);
         await safeCharge('kpop-intel-module', 1);
         log.info(`[birthdays] Pushed ${bdays.length} upcoming K-POP birthday/anniversary events.`);
     }
 
     if (modes.includes('tours')) {
-        const tours = await runToursModule(tourRegions, artists, maxItemsPerModule);
+        const tours = await runToursModule(tourRegions, artists, maxItemsPerModule, includeRookieEvents);
         if (tours.length) await Actor.pushData(tours);
         await safeCharge('kpop-intel-module', 1);
-        log.info(`[tours] Pushed ${tours.length} K-POP live tour & concert signals.`);
+        log.info(`[tours] Pushed ${tours.length} K-POP live tour & rookie showcase signals.`);
     }
 
     if (modes.includes('charts')) {

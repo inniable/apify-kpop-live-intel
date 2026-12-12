@@ -37,6 +37,18 @@
             "minimum": 1,
             "maximum": 365
         },
+        "includeAllKpopWikidata": {
+            "title": "Auto-Discover All K-POP Artists via Wikidata (Mid-size, Solo & Rookies)",
+            "type": "boolean",
+            "description": "Query Wikidata live to discover birthdays of hundreds of mid-size agency idols, soloists, bands, and rising rookies beyond the curated major-group list.",
+            "default": true
+        },
+        "includeRookieEvents": {
+            "title": "Include Rookie Debut Showcases & Fan-Con Signals",
+            "type": "boolean",
+            "description": "Also scan for mid-size/rookie K-POP debut showcases, fan-cons, fanmeetings, and first tours alongside major dome/world tours.",
+            "default": true
+        },
         "tourRegions": {
             "title": "Tour Focus Regions",
             "type": "array",
