@@ -1,0 +1,16 @@
+{
+    "actorSpecification": 1,
+    "name": "kpop-live-tour-birthday-chart-intel",
+    "title": "K-POP Live Tour, Birthday Calendar & Chart Intel (EN JSON)",
+    "description": "All-in-one English JSON intelligence API for K-POP fandom apps, X/Discord bots, and AI agents (MCP): upcoming idol birthdays & debut anniversaries with X hashtags, global K-POP concert & Japan dome tour signals, Apple Music US/JP/KR charts, and official label YouTube MV releases.",
+    "version": "1.0",
+    "meta": {
+        "templateId": "js-start"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile"
+}

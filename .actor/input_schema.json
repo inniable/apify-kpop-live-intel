@@ -1,0 +1,70 @@
+{
+    "title": "K-POP Live Tour, Birthday Calendar & Chart Intel Input",
+    "description": "Choose which K-POP intelligence feeds to collect: upcoming idol birthdays & debut anniversaries, global concert/Japan dome tour signals, Apple Music charts, and official YouTube MV releases.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "modes": {
+            "title": "Intelligence Modules to Run",
+            "type": "array",
+            "description": "Select one or more modules: 'birthdays' (idol birthdays & debut anniversaries + X hashtags), 'tours' (world tour, Japan dome & showcase signals), 'charts' (Apple Music US/JP/KR K-POP charts), 'mv_releases' (official HYBE/JYP/SM/YG YouTube MV & teaser releases).",
+            "editor": "stringList",
+            "default": [
+                "birthdays",
+                "tours",
+                "charts",
+                "mv_releases"
+            ],
+            "prefill": [
+                "birthdays",
+                "tours",
+                "charts",
+                "mv_releases"
+            ]
+        },
+        "artists": {
+            "title": "Filter by Artists (Optional)",
+            "type": "array",
+            "description": "Optional list of K-POP group names to filter or focus tour searches (e.g., 'BTS', 'BLACKPINK', 'Stray Kids', 'SEVENTEEN', 'aespa', 'IVE', 'NMIXX', 'TWICE', 'ENHYPEN'). Leave empty for all major K-POP groups.",
+            "editor": "stringList",
+            "default": []
+        },
+        "birthdayWindowDays": {
+            "title": "Birthday & Anniversary Lookahead (Days)",
+            "type": "integer",
+            "description": "Number of days ahead (from today KST) to include upcoming K-POP member birthdays and group debut anniversaries.",
+            "default": 14,
+            "minimum": 1,
+            "maximum": 365
+        },
+        "tourRegions": {
+            "title": "Tour Focus Regions",
+            "type": "array",
+            "description": "Regions to scan for K-POP concert, dome tour, and showcase announcements (e.g., 'Japan', 'US', 'Global').",
+            "editor": "stringList",
+            "default": [
+                "Japan",
+                "Global"
+            ]
+        },
+        "chartCountries": {
+            "title": "Apple Music Chart Countries",
+            "type": "array",
+            "description": "ISO country codes for Apple Music live charts ('kr', 'jp', 'us', 'gb').",
+            "editor": "stringList",
+            "default": [
+                "kr",
+                "jp",
+                "us"
+            ]
+        },
+        "maxItemsPerModule": {
+            "title": "Max Items per Module",
+            "type": "integer",
+            "description": "Maximum number of items returned for tours, charts (per country), and MV releases.",
+            "default": 15,
+            "minimum": 1,
+            "maximum": 50
+        }
+    }
+}

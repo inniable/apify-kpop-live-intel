@@ -1,0 +1,11 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "K-POP Live Tour, Birthday Calendar & Chart Intel Output",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "K-POP Intelligence Dataset",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        }
+    }
+}

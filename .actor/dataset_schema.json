@@ -1,0 +1,36 @@
+{
+    "actorSpecification": 1,
+    "fields": {},
+    "views": {
+        "overview": {
+            "title": "K-POP Intelligence Overview",
+            "transformation": {
+                "fields": [
+                    "recordType",
+                    "group",
+                    "title",
+                    "eventDate",
+                    "daysUntil",
+                    "regionOrCountry",
+                    "xHashtags",
+                    "xPostDraft",
+                    "sourceUrl"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "recordType": { "label": "Module", "format": "text" },
+                    "group": { "label": "Artist / Group", "format": "text" },
+                    "title": { "label": "Event / Track / Release", "format": "text" },
+                    "eventDate": { "label": "Date", "format": "text" },
+                    "daysUntil": { "label": "D-Day", "format": "number" },
+                    "regionOrCountry": { "label": "Region", "format": "text" },
+                    "xHashtags": { "label": "X Hashtags", "format": "text" },
+                    "xPostDraft": { "label": "X Post Draft", "format": "text" },
+                    "sourceUrl": { "label": "Source URL", "format": "link" }
+                }
+            }
+        }
+    }
+}

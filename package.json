@@ -1,0 +1,16 @@
+{
+    "name": "kpop-live-tour-birthday-chart-intel",
+    "version": "1.0.0",
+    "type": "module",
+    "description": "Real-time English JSON intelligence for K-POP live tours & Japan dome concerts, idol birthday & debut anniversary calendars (with X hashtags & post drafts), global Apple Music K-POP charts, and official YouTube MV releases.",
+    "main": "src/main.js",
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.2.6"
+    },
+    "engines": {
+        "node": ">=20.0.0"
+    }
+}
