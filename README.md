@@ -1,13 +1,15 @@
-# K-POP Live Tour, Birthday Calendar & Chart Intel (EN JSON)
+# K-POP Live Tour, Birthday Calendar & Chart Intel (EN JSON) — K-POP Scraper & API
 
-All-in-one, **zero-maintenance English JSON intelligence API** for **K-POP fandom apps, X (Twitter) / Discord / Telegram bots, K-POP media blogs, and AI Agents (MCP)**.
+[![Run on Apify](https://apify.com/actor-badge?actor=solid_solifuge/kpop-live-tour-birthday-chart-intel)](https://apify.com/solid_solifuge/kpop-live-tour-birthday-chart-intel)
+
+All-in-one, **zero-maintenance K-POP Scraper & English JSON Intelligence API** for **K-POP fandom apps, X (Twitter) / Discord / Telegram bots, K-POP media blogs, and AI Agents (MCP)**.
 
 Collects four high-engagement K-POP data feeds in a single lightweight run (~2 seconds, no headless browser overhead, zero API keys required):
 
-1. **Idol Birthdays & Debut Anniversaries (`birthdays`)** — Combines curated flagship 3rd–5th gen groups **PLUS live Wikidata SPARQL auto-discovery** to cover **hundreds of mid-size agency idols, soloists, and rising rookies** (e.g., Weeekly, Lapillus, tripleS, STAYC, QWER, PLAVE, P1Harmony, SHINee, ZEROBASEONE, and more) with exact KST D-Day countdowns, turning ages, **ready-to-use X hashtags (`#Happy___Day`)**, and **English X post drafts**.
-2. **World Tour, Japan Dome & Rookie Showcase Signals (`tours`)** — Real-time K-POP concert, Japan Dome (Tokyo Dome, Kyocera Dome), US/Global tour, **and mid-size/rookie debut showcase & fan-con announcements** with detected venues/cities and direct source links.
+1. **Idol Birthdays & Debut Anniversaries (`birthdays`)** — Combines curated flagship 3rd–5th gen groups **PLUS live Wikidata SPARQL auto-discovery** covering **hundreds of mid-size agency idols, soloists, and rising rookies** with exact KST D-Day countdowns, turning ages, **ready-to-use X hashtags (`#Happy___Day`)**, and **English X post drafts**.
+2. **World Tour, Japan Dome & Rookie Showcase Signals (`tours`)** — Real-time K-POP concert, Japan Dome (Tokyo Dome, Kyocera Dome), US/Global tour, and rookie showcase/fan-con announcements with detected venues/cities and direct source links.
 3. **Global Apple Music Charts (`charts`)** — Official live Apple Music chart rankings across **South Korea (`kr`)**, **Japan (`jp`)**, **US (`us`)**, and **UK (`gb`)** with K-POP relevance tagging.
-4. **Official Label & Mid-Size/Rookie Distributor YouTube MV Releases (`mv_releases`)** — Real-time video feed from **6 major agencies** (HYBE LABELS, JYP, SMTOWN, YG, STARSHIP, KQ) **PLUS 3 top mid-size & rookie distributor channels (`1theK`, `Stone Music Entertainment`, `M2`)** with automatic `isRookieOrDebut` classification and HD thumbnail URLs.
+4. **Official Label & Rookie Distributor YouTube MV Releases (`mv_releases`)** — Real-time video feed from **6 major agencies** (HYBE LABELS, JYP, SMTOWN, YG, STARSHIP, KQ) **PLUS 3 top distributor channels** (`1theK`, `Stone Music Entertainment`, `M2`) with automatic `isRookieOrDebut` classification and HD thumbnail URLs.
 
 ---
 
@@ -43,12 +45,42 @@ Collects four high-engagement K-POP data feeds in a single lightweight run (~2 s
 
 ---
 
+## Connect via Apify MCP (Claude Desktop / Cursor)
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "url": "https://mcp.apify.com/?actors=solid_solifuge/kpop-live-tour-birthday-chart-intel",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+Ask your AI agent: *"Which K-POP idols have birthdays in the next 7 days, and what are the latest HYBE/JYP MV releases?"*
+
+---
+
 ## Use Cases
+
 - **X (Twitter) / Discord / Telegram K-POP Bots:** Automate daily D-Day birthday posts (`#Happy___Day`) and breaking tour alerts.
 - **K-POP News Blogs & Tour Trackers:** Power automated tour calendars, Japan Dome guides, and weekly chart briefings.
-- **AI Agents & MCP Workflows:** Connect directly via Apify MCP to answer *"Which K-POP idols have birthdays this week?"* or *"What are the latest HYBE/JYP MV releases?"*.
+- **AI Agents & MCP Workflows:** Answer real-time fandom queries without maintaining fragile scrapers.
 
 ---
 
 ## Pricing (Pay Per Event)
-- **`kpop-intel-module`**: `$0.01` per intelligence module executed (`$0.01` for 1 module, `$0.04` for all 4 modules in a single run).
+
+| Event | Price | Example Cost |
+| --- | --- | --- |
+| `kpop-intel-module` | **$0.01 / module** | **$0.01** (1 module) – **$0.04** (all 4 modules) |
+
+---
+
+## FAQ
+
+- **Can I filter for specific groups or artists?** Yes, pass group/artist names in the `artists` array (or leave `[]` for all groups).
+- **Are dates aligned to Korea Standard Time (KST)?** Yes, birthday D-Day calculations use KST (`UTC+9`).
